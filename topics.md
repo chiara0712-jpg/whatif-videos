@@ -1,0 +1,16 @@
+# Topics already made (do not repeat)
+
+- What if you woke up as an ENFP? (MBTI, loft, posted 2026-12-19)
+- What if you never slept again? (science, loft, posted 2026-12-19)
+- What if you woke up as an INFP? (MBTI, medieval storybook style, delivered 2026-12-18)
+- What if you woke up as an INTP? (MBTI, storybook style, delivered 2026-12-17)
+- What if you had hemophilia? (health, storybook style)
+- What if you caught the Black Death? (history, storybook style)
+- What if Earth spun twice as fast?
+- What if the Moon were twice as close?
+- What if gravity got stronger?
+- What if you doubled in height?
+- What if you jumped from the edge of space?
+- What if you were ant-sized?
+- What if you dug a tunnel through the Earth?
+- POV: you live in ancient Rome
