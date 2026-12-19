@@ -1,1 +1,5 @@
 node_modules/
+__pycache__/
+kit/node_modules/
+kit/package.json
+kit/package-lock.json
