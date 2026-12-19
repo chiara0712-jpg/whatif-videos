@@ -2,6 +2,7 @@
 
 - What if you woke up as an ENFP? (MBTI, loft, posted 2026-12-19)
 - What if you never slept again? (science, loft, posted 2026-12-19)
+- What if the power went out for a week? (science, loft, delivered 2026-12-19)
 - What if you woke up as an INFP? (MBTI, medieval storybook style, delivered 2026-12-18)
 - What if you woke up as an INTP? (MBTI, storybook style, delivered 2026-12-17)
 - What if you had hemophilia? (health, storybook style)
