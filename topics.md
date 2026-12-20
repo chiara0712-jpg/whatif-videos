@@ -1,6 +1,6 @@
 # Topics already made (do not repeat)
 
-- What if your phone went offline for two weeks? (science/tech, loft, teal hoodie, am_michael, delivered 2026-12-20)
+- What if your phone went offline for two weeks? (science/tech, loft, teal hoodie, am_michael, posted 2026-12-20)
 
 - What if you woke up as an ENFP? (MBTI, loft, posted 2026-12-19)
 - What if you never slept again? (science, loft, posted 2026-12-19)
