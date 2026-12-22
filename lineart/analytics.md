@@ -9,3 +9,8 @@ Queued via Buffer reminders: Mia's Plan (20 Dec, sent now), Quiet Kid 21 Dec, Ba
 
 2026-12-21 check: Buffer shows 4 sent posts; only the three 11 Dec posts have metrics (unchanged). The 21–24 Dec reminders listed above are no longer in Buffer's queue (0 scheduled), so nothing is waiting.
 Decision 21 Dec: two-character comparison again (only format with real watch time: 7.38 s = 19 % of length, 3 shares). Kept it shorter (~35 s) to lift % watched, and ended on the reveal with no follow outro so it loops.
+
+2026-12-22 check (Buffer, sent posts): the Twins (35.3 s), Barista and Hoodie reminders show as sent this morning (22 Dec), Quiet Kid on 21 Dec. None has TikTok metrics in Buffer yet. Metrics refreshed for the 11 Dec posts:
+| 2026-12-11 19:42 | Same Salary, 10 Years Later (refresh 21 Dec) | 38.5 | 546 | 6.41 | 17 | 21 | 3 | 4.4 |
+| 2026-12-11 19:43 | Your Phone Is Lying (refresh 21 Dec) | 34.1 | 546 | 1.95 | 6 | 15 | 0 | 2.75 |
+Decision 22 Dec: two-character comparison stays the only format with real watch time and shares (6.4 s, 3 shares vs 1.95 s, 0 shares). New angle so it is not a repeat of the Twins: lifestyle creep (same raise, car lease + rent vs $500/mo invested), new names/props (raise envelope, lease car, apartment block, coin stacks, balance scale), lateral truck camera, ~35 s.

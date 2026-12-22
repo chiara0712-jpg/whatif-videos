@@ -8,3 +8,4 @@
 - 2026-12-15 The Barista Who Listened (Maya)
 - 2026-12-16 The Hoodie (Lena, reselling)
 - 2026-12-21 The Twins: Nora (invests 22–32 then stops) vs Theo (32–60), $300/mo at ~7 % → $366K vs $312K (comparison)
+- 2026-12-22 The Raise: Sam (leases car + bigger flat) vs Jules (invests $500 of an $800/mo raise from 27), ~7 % → $86.5K at 37, $260K at 47 vs $0 (comparison, lifestyle creep)
