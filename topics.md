@@ -1,6 +1,6 @@
 # Topics already made (do not repeat)
 
-- What if you fell into a black hole? (science, new space style, teal hoodie, 12.8 s NASA countdown hook, 32 s, am_fenrir, delivered 2026-12-22)
+- What if you fell into a black hole? (science, new space style, teal hoodie, 12.8 s NASA countdown hook, 32 s, am_fenrir, synthwave music, posted 2026-12-22)
 - What if you never saw the sun for a month? (science, loft + cave set, mustard hoodie, blinds/body-clock/vitamin D/Siffre 1962, af_heart, make() D-minor music, posted 2026-12-22)
 - What if you woke up as an ISTJ? (MBTI, loft, navy hoodie, dawn-to-night routine, 16-type cube wall, af_bella, posted 2026-12-21)
 - What if you sank to the bottom of the ocean? (science, cinematic low-poly POV style test, am_fenrir, delivered 2026-12-21)
