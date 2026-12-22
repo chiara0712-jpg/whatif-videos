@@ -7,6 +7,10 @@ k = Kokoro(os.path.expanduser("~/kokoro/kokoro.onnx"), os.path.expanduser("~/kok
 cfg = json.load(open(sys.argv[1])); LINES, starts = cfg["lines"], sorted(cfg["starts"])
 tts = cfg.get("tts", LINES)
 voice, speed, outdir = sys.argv[2], float(sys.argv[3]), sys.argv[4]
+if "," in voice or ":" in voice:  # blend, e.g. "af_heart:0.6,af_bella:0.4"
+    import numpy as _np
+    _parts = [p.split(":") for p in voice.split(",")]
+    voice = sum(k.get_voice_style(n) * float(w) for n, w in _parts).astype(_np.float32)
 SR = 24000
 groups = []
 for j, s0 in enumerate(starts):
