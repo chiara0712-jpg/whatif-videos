@@ -1,5 +1,6 @@
 # Topics already made (do not repeat)
 
+- What if you never saw the sun for a month? (science, loft + cave set, mustard hoodie, blinds/body-clock/vitamin D/Siffre 1962, af_heart, make() D-minor music, delivered 2026-12-22)
 - What if you woke up as an ISTJ? (MBTI, loft, navy hoodie, dawn-to-night routine, 16-type cube wall, af_bella, posted 2026-12-21)
 - What if you sank to the bottom of the ocean? (science, cinematic low-poly POV style test, am_fenrir, delivered 2026-12-21)
 - What if your phone went offline for two weeks? (science/tech, loft, teal hoodie, am_michael, posted 2026-12-20)
