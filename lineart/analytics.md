@@ -14,3 +14,4 @@ Decision 21 Dec: two-character comparison again (only format with real watch tim
 | 2026-12-11 19:42 | Same Salary, 10 Years Later (refresh 21 Dec) | 38.5 | 546 | 6.41 | 17 | 21 | 3 | 4.4 |
 | 2026-12-11 19:43 | Your Phone Is Lying (refresh 21 Dec) | 34.1 | 546 | 1.95 | 6 | 15 | 0 | 2.75 |
 Decision 22 Dec: two-character comparison stays the only format with real watch time and shares (6.4 s, 3 shares vs 1.95 s, 0 shares). New angle so it is not a repeat of the Twins: lifestyle creep (same raise, car lease + rent vs $500/mo invested), new names/props (raise envelope, lease car, apartment block, coin stacks, balance scale), lateral truck camera, ~35 s.
+Queued 22 Dec: The Raise (37.2 s) as a Buffer reminder for Tue 22 Dec 20:00 Rome (post 6b2a66123471993f9bfcb8cf). Queue now holds 1 post.
