@@ -1,5 +1,6 @@
 # Topics already made (do not repeat)
 
+- What if you never cut your hair again? (science, loft, lavender hoodie + copper hair growing on screen, mirror/scissors/tape measure/hair curls/padlock/cycle ring/5.6 m floor ribbon, top-down crane shot, af_nova, make_lofi Ab 88 bpm, pending approval 2026-12-24 16:00)
 - What if you woke up as an ENTJ? (MBTI, loft, crimson hoodie, 5:30 AM to midnight, colour-coded whiteboard/video-call tiles/giant chess king/flipping E-N-T-J letter cubes, am_puck, make() G-major 112 bpm, posted 2026-12-23 12:50)
 - What if you fell into a black hole? (science, new space style, teal hoodie, 12.8 s NASA countdown hook, 32 s, am_fenrir, synthwave music, posted 2026-12-22)
 - What if you never saw the sun for a month? (science, loft + cave set, mustard hoodie, blinds/body-clock/vitamin D/Siffre 1962, af_heart, make() D-minor music, posted 2026-12-22)
