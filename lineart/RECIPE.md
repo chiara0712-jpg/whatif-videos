@@ -21,6 +21,17 @@ bash lineart/kit/setup.sh
    Starting evidence (Dec 2026): two-person "same salary, 10 years later" comparison = 7.4 s avg watch, 3 shares (best);
    abstract motivation = 2.2 s (worst). Generic motivation is retired unless wrapped in a character story with a number.
 
+## 1b. Trend check (every run, ~5 minutes, web search only, never log in)
+1. Run 2–3 `WebSearch` queries in the same turn, e.g. "TikTok personal finance trend this week", "money TikTok trend <month year>",
+   "<today's date / season> money news" (bonuses, tax season, prices, rent, holidays, payday, New Year resolutions…).
+2. Open the 1–3 most useful results (web-fetch agent) and note: trending money topics/phrases, formats that break out
+   (Virlo Dec 2026: explainer, news commentary, listicle, tutorial, motivational all break out; shock-statement and question hooks
+   beat average; "Have you ever wondered…" underperforms), and any calendar moment in the next 48 h.
+3. Pick ONE trend/moment that fits a line-art money story and the best format from analytics.md, and use it in the topic, the hook
+   wording or the caption keywords. Skip anything about specific stocks/coins, get-rich-quick, or real people.
+4. Never copy another creator's script, sound, or footage; only the topic/phrase/format is borrowed.
+5. Log a one-line `Trend:` entry (what, source URL) in today's analytics.md note.
+
 ## 2. Pick the story (not already in `lineart/topics.md`)
 Content mix per week (from the research playbook):
 - ~50 % two-character comparison stories (same start, different choices: car vs index fund, renting vs buying, starting at 22 vs 32, lifestyle creep…)
@@ -30,6 +41,20 @@ Content mix per week (from the research playbook):
 Use new character names, settings and props every day so the feed never looks mass-produced.
 
 ## 3. Script rules (retention)
+**Talk to the viewer (every video, from 24 Dec 2026).** The viewer must hear themselves in it:
+- Line 1 names the viewer's situation in second person + a number + a conflict, e.g.
+  "If you got a bonus this month, this is where it goes." / "You earn $3,000 a month. Here's where you'll be at 40."
+  / "You've been told renting is throwing money away. Watch."
+- At least 3 "you/your" lines spread through the script, including one mirror line around the middle
+  ("Be honest: which one are you?" / "If this is you, keep watching."), and one piece of direct, simple, actionable advice
+  near the end ("Invest the raise before you see it." / "Pay yourself first, the day you get paid.").
+- The characters stay (two-character comparison is still the best format), but frame them as two versions of the viewer
+  where it fits ("You at 25 who spends it… you at 25 who invests it.") or ask the viewer to pick a side.
+- The last line speaks to the viewer and loops back to line 1 (e.g. "So… which December are you having?"), no follow/subscribe ask.
+- Advice stays general and educational (habits: invest the difference, automate, avoid high-interest debt); never a specific product,
+  stock or coin, never guaranteed returns.
+- Put the key "you" words in `HL` so they get a box.
+
 - 14–20 short lines, **25–35 s** total. No follow/subscribe outro: end on the reveal so the video loops.
 - Line 1 = a **number + a conflict**, spoken by 0.5 s and visible on frame 1 ("Same $4,000 salary. One is broke at 35, one is free.").
 - Open a loop early, close it in the last 2–3 s. Something changes on screen every 1–2 s.
@@ -79,7 +104,7 @@ Copy it to `lineart/videos/<YYYY-MM-DD>-<slug>.mp4`, delete the k*.mp4 chunks an
 | 19:00 | 20:00 | 20:30 | 19:00 | 21:30 | 17:00 | 15:00 |
 (Valid to 13 Mar 2027; 14–27 Mar 2027 shift 1 h earlier. After 3 weeks re-time from TikTok Studio's Followers tab if Markus shares it.)
 
-- Caption: first line = search keywords + hook ("Same salary, different net worth 💸"), then a question to drive comments,
+- Caption: speak to the viewer ("you"); first line = search keywords + hook ("Same salary, different net worth 💸"), then a question to drive comments,
   then "Illustrative story, not financial advice (assumes ~7%/yr)." and 3–5 specific hashtags
   (e.g. #personalfinance #moneymindset #compoundinterest #financialfreedom #moneytok). Never #fyp.
 
