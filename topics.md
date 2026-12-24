@@ -1,5 +1,6 @@
 # Topics already made (do not repeat)
 
+- What if your speed doubled every second? (NEW viral format test: real-time escalation, 35 s, SECOND/SPEED counter with x2 pops, road > sonic boom > plasma > Earth > space > warp > light speed, interactive 'comment the second you'd tap out' hook, blue hoodie, am_michael, make() E-minor 128 bpm + rising blip per second, made 2026-12-24, pending approval)
 - What if you never cut your hair again? (science, loft, lavender hoodie + copper hair growing on screen, mirror/scissors/tape measure/hair curls/padlock/cycle ring/5.6 m floor ribbon, top-down crane shot, af_nova, make_lofi Ab 88 bpm, scheduled 2026-12-24 16:00)
 - What if you woke up as an ENTJ? (MBTI, loft, crimson hoodie, 5:30 AM to midnight, colour-coded whiteboard/video-call tiles/giant chess king/flipping E-N-T-J letter cubes, am_puck, make() G-major 112 bpm, posted 2026-12-23 12:50)
 - What if you fell into a black hole? (science, new space style, teal hoodie, 12.8 s NASA countdown hook, 32 s, am_fenrir, synthwave music, posted 2026-12-22)
