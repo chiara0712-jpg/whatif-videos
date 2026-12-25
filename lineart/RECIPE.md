@@ -41,6 +41,20 @@ Content mix per week (from the research playbook):
 Use new character names, settings and props every day so the feed never looks mass-produced.
 
 ## 3. Script rules (retention)
+**Easy advice for fried brains, sold to the viewer's self-interest (from 25 Dec 2026, Markus's direction).**
+- Default format: simple money advice told straight to the viewer ("3 rules", "1 thing to do on payday", "stop doing this").
+  One character, labelled YOU, with a YOUR MONEY counter. Example: episodes/2026-12-25-three-rules.
+- Fried-brain test for every line: at most 8 words, words a 10-year-old knows, one idea and at most one number per line,
+  no jargon (say "money that grows", not "compound returns"). Each rule gets its own scene, a big picture and a number.
+- Selfish hook: line 1 promises what the viewer GETS: more money than the people around them, keeping more of their paycheck,
+  never being broke, retiring before everyone else. Frame every rule as a win for "you", never as a lecture about discipline
+  or doing the right thing. Lines like "Nobody gets that money but you." / "Stop paying for everyone else." work.
+- The two-character comparison is still the only format with proven watch time in analytics.md, so when advice fits,
+  show the payoff as "two versions of you" for one scene, or alternate days between advice and comparison until new metrics
+  say which wins.
+- When new TikTok numbers appear in analytics.md (Markus pastes them), re-run the format analysis and regenerate
+  `lineart/format-chart.png` (avg % watched and shares by format); otherwise keep the existing chart.
+
 **Talk to the viewer (every video, from 24 Dec 2026).** The viewer must hear themselves in it:
 - Line 1 names the viewer's situation in second person + a number + a conflict, e.g.
   "If you got a bonus this month, this is where it goes." / "You earn $3,000 a month. Here's where you'll be at 40."
