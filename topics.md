@@ -1,5 +1,6 @@
 # Topics already made (do not repeat)
 
+- Guess the planet from one clue (NEW quiz format, 30 s, 5 rounds Venus/Jupiter/Saturn/Mars/Uranus, black silhouette > reveal, 3-2-1 countdown, comment-your-score loop, am_puck, make() C-major 124 bpm, made 2026-12-25 evening, pending approval)
 - What if summer never came? (history/science, Year Without a Summer 1816, loft, pine-green hoodie, erupting toy volcano/ash globe/frozen crop planter/indoor snow piles/rain buckets + bread price tag/toy horse vs bread A-B/candlelit Frankenstein on couch with lightning/draisine ride, af_bella, make_medieval E 86 bpm lifting to major, scheduled 2026-12-25 16:00)
 - What if your speed doubled every second? (NEW viral format test: real-time escalation, 35 s, SECOND/SPEED counter with x2 pops, road > sonic boom > plasma > Earth > space > warp > light speed, interactive 'comment the second you'd tap out' hook, blue hoodie, am_michael, make() E-minor 128 bpm + rising blip per second, made 2026-12-24, pending approval)
 - What if you never cut your hair again? (science, loft, lavender hoodie + copper hair growing on screen, mirror/scissors/tape measure/hair curls/padlock/cycle ring/5.6 m floor ribbon, top-down crane shot, af_nova, make_lofi Ab 88 bpm, scheduled 2026-12-24 16:00)
