@@ -1,0 +1,63 @@
+chunk 0
+chunk 1
+chunk 2
+chunk 3
+chunk 4
+chunk 5
+chunk 6
+chunk 7
+chunk 8
+chunk 9
+chunk 10
+chunk 11
+chunk 12
+chunk 13
+chunk 14
+chunk 15
+chunk 16
+chunk 17
+chunk 18
+chunk 19
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ~~~~^^^^^^^^^^^^^^^
+  File "/home/claude/whatif-videos/lineart/kit/hires.py", line 160, in render_chunk
+    for fi in range(f0, f1): p.stdin.write(frame(fi).tobytes())
+                                           ~~~~~^^^^
+  File "/home/claude/whatif-videos/lineart/kit/hires.py", line 146, in frame
+    out = np.maximum(S["bg"] + np.roll(S["st"], int(-t * 20) % H2, axis=0) * (0.25 + 0.15 * math.sin(t * 1.7)), scene_frame(t))
+                                                                                                                ~~~~~~~~~~~^^^
+  File "/home/claude/whatif-videos/lineart/kit/hires.py", line 92, in scene_frame
+    return render_scene(i, t)
+  File "/home/claude/whatif-videos/lineart/kit/hires.py", line 66, in render_scene
+    return cv2.warpAffine(render_raw(i, t), M, (W2, H2), flags=cv2.INTER_LINEAR, borderValue=0)
+                          ~~~~~~~~~~^^^^^^
+  File "/home/claude/whatif-videos/lineart/kit/hires.py", line 51, in render_raw
+    fn(d, soft, t, T0)
+    ~~^^^^^^^^^^^^^^^^
+  File "/home/claude/whatif-videos/lineart/episodes/2026-12-25-the-sales/episode.py", line 355, in sc_end
+    f = F(int(120 * eback(cl((t - S(16) - 0.2) / 0.3), 2.2))); tw = d.textlength("?", font=f)
+  File "/home/claude/whatif-videos/lineart/kit/build2.py", line 11, in F
+    if s not in _fc: _fc[s] = ImageFont.truetype(FB, s)
+                              ~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/PIL/ImageFont.py", line 891, in truetype
+    return freetype(font)
+  File "/usr/local/lib/python3.13/site-packages/PIL/ImageFont.py", line 888, in freetype
+    return FreeTypeFont(font, size, index, encoding, layout_engine)
+  File "/usr/local/lib/python3.13/site-packages/PIL/ImageFont.py", line 264, in __init__
+    raise ValueError(msg)
+ValueError: font size must be greater than 0, not 0
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/claude/whatif-videos/lineart/episodes/2026-12-25-the-sales/episode.py", line 401, in <module>
+    for ci in pool.imap_unordered(hires.render_chunk, jobs): print("chunk", ci, flush=True)
+              ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 873, in next
+    raise value
+ValueError: font size must be greater than 0, not 0

@@ -12,3 +12,4 @@
 - 2026-12-22 The Form: Ava (takes 5 % employer match, $250+$250/mo from 25) vs Ben (skips it), ~7 % → $86.5K at 35, $610K at 55, half from the match (comparison, employer match)
 - 2026-12-23 The Keys: Rosa (new $42K SUV, ~$716/mo, trades up every few years) vs Kai (used $9K car cash, invests $600/mo from 26), ~7 % → $104K at 36, $732K at 56 (comparison, car choice)
 - 2026-12-24 The Bonus: Elif (spends her whole $3,000 December bonus every year) vs Marco (keeps $500 for gifts, invests $2,500 each December from 25), ~7 % → $34.5K at 35, $236K at 55 (comparison, holiday bonus)
+- 2026-12-25 The Sales: two versions of YOU on 26 Dec from 25: sale-you spends ~$400 on after-Christmas deals vs no-spend-you skips the sales + does a no-spend January, investing $1,000 every January at ~7 % → $13.8K at 35, $199.6K at 65 (comparison, post-Christmas sales / no-spend January)
