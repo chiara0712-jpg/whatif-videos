@@ -3,3 +3,8 @@ __pycache__/
 kit/node_modules/
 kit/package.json
 kit/package-lock.json
+# build outputs (final videos live in videos/)
+episodes/*/*.wav
+episodes/*/*.mp4
+episodes/*/render.log
+episodes/*/node_modules
