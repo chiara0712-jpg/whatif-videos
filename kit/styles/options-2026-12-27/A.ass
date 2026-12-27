@@ -1,0 +1,22 @@
+[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: C,Archivo Black,104,&H00FFFFFF,&H00FFFFFF,&H00140A1E,&H00000000,0,0,0,0,100,100,-1,0,1,9,4,2,40,40,430,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 0,0:00:00.75,0:00:01.18,C,,0,0,0,,{\c&H3CC9FF&\fscx106\fscy106}YOU{\r} JUST WOKE UP
+Dialogue: 0,0:00:01.18,0:00:01.40,C,,0,0,0,,YOU {\c&H3CC9FF&\fscx106\fscy106}JUST{\r} WOKE UP
+Dialogue: 0,0:00:01.40,0:00:01.60,C,,0,0,0,,YOU JUST {\c&H3CC9FF&\fscx106\fscy106}WOKE{\r} UP
+Dialogue: 0,0:00:01.60,0:00:01.86,C,,0,0,0,,YOU JUST WOKE {\c&H3CC9FF&\fscx106\fscy106}UP{\r}
+Dialogue: 0,0:00:01.86,0:00:02.80,C,,0,0,0,,{\c&H3CC9FF&\fscx106\fscy106}ITALIAN.{\r}
+Dialogue: 0,0:00:02.96,0:00:03.32,C,,0,0,0,,{\c&H3CC9FF&\fscx106\fscy106}RULE{\r} ONE.
+Dialogue: 0,0:00:03.32,0:00:03.95,C,,0,0,0,,RULE {\c&H3CC9FF&\fscx106\fscy106}ONE.{\r}
+Dialogue: 0,0:00:04.00,0:00:04.62,C,,0,0,0,,{\c&H3CC9FF&\fscx106\fscy106}NEVER{\r} ORDER A
+Dialogue: 0,0:00:04.62,0:00:05.00,C,,0,0,0,,NEVER {\c&H3CC9FF&\fscx106\fscy106}ORDER{\r} A
+Dialogue: 0,0:00:05.00,0:00:05.20,C,,0,0,0,,NEVER ORDER {\c&H3CC9FF&\fscx106\fscy106}A{\r}
+Dialogue: 0,0:00:05.20,0:00:05.86,C,,0,0,0,,{\c&H3CC9FF&\fscx106\fscy106}CAPPUCCINO{\r}
+Dialogue: 0,0:00:05.86,0:00:06.28,C,,0,0,0,,{\c&H3CC9FF&\fscx106\fscy106}AFTER{\r} ELEVEN.
+Dialogue: 0,0:00:06.28,0:00:07.10,C,,0,0,0,,AFTER {\c&H3CC9FF&\fscx106\fscy106}ELEVEN.{\r}
