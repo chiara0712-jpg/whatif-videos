@@ -91,6 +91,11 @@ python3 episode.py lines                 # writes lines.json
 python3 ../../kit/gen4.py lines.json af_bella 1.0 .   # writes voice.wav + seg.json (smooth, whole-scene reads)
 python3 episode.py times                 # every line should have a sensible start/end
 ```
+**Voice quality rule (from 27 Dec 2026, Markus's feedback: The Wish voice sounded off at speed 1.22).**
+Keep Kokoro speed at 1.0–1.1 (1.05 is a good default). The speeds had crept up day by day (1.0 → 1.06 → 1.1 → 1.12 → 1.22)
+and higher speeds make the blended voice sound rushed and artificial. If the read runs past 35 s, cut words or lines
+(merge two lines, drop a filler line) and run gen4.py again. Never raise the speed above 1.1 to fit the length.
+Listen-check proxy: no line should be read faster than ~3.3 words/s (words ÷ (end − start) from `episode.py times`).
 
 ## 6. Check frames, then render
 ```
