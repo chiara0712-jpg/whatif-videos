@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}html,body{margin:0;background:#000}</style></head><body><canvas id="c"></canvas>
+<script src="engine.js"></script><script src="backgrounds.js"></script>
+<script>
+// ?ep=/episodes/<folder>  loads that folder's episode.js, which must define window.renderAt(t, frame)
+const ep=new URLSearchParams(location.search).get('ep');
+document.fonts.load('40px Anton').then(()=>{const s=document.createElement('script');s.src=ep+'/episode.js';s.onload=()=>window.READY=true;document.body.appendChild(s)});
+window.grab=(t,f)=>{X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;renderAt(t,f);return CV.toDataURL('image/jpeg',.95)};
+</script></body></html>

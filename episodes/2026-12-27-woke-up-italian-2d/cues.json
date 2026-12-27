@@ -1,0 +1,7 @@
+{"root": 57, "seed": 5,
+ "whoosh": ["Coffee?", "Cappuccino", "Lunch", "Dinner at", "And you", "Worst", "Now you"],
+ "stop": ["Don't", "Nope", "Not six"],
+ "sfx": [["You just", 0.0, "hit"], ["Here are", 0.05, "pop"], ["Espresso,", 0.05, "pop"], ["One euro", 0.05, "coin"], ["A few", 0.75, "ting"], ["Cappuccino", 0.1, "pop"], ["Don't", 0.0, "hit"], ["Don't", 0.02, "buzz"],
+  ["People", 0.0, "pop"], ["People", 0.07, "pop"], ["People", 0.14, "pop"], ["Lunch", 0.08, "pop"], ["About twenty", 0.05, "stack"], ["Just you", 0.0, "hit"], ["Nope", 0.0, "hit"], ["Nope", 0.02, "buzz"], ["Only sev", 0.35, "ting"],
+  ["Dinner at", 0.08, "pop"], ["Not six", 0.12, "snap"], ["Not six", 0.25, "snap"], ["Eight.", 0.0, "hit"], ["Eight.", 0.05, "ting"], ["And you", 1.4, "ting"], ["Worst", 0.05, "hit"], ["A: break", 0.62, "snap"], ["B: pine", 0.04, "buzz"],
+  ["Now you", 0.05, "pop"], ["Which", 0.02, "pop"], ["Comment", 0.05, "ting"], ["END", -0.75, "riser"]]}
