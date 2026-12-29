@@ -12,28 +12,30 @@ This repository holds the video kit and the finished videos for the What-if chan
    - Never repeat a topic, and never post two MBTI videos in a row.
    - The point is to stay clear of YouTube's "inauthentic / repetitive content" monetization rule.
 3. **Fact-check.** Web search every fact before writing it. Cite real figures only, and add one honest caveat where needed.
-4. **Write the script** (8–10 lines, 40–55 s when spoken), following the blueprint:
+4. **Write the script** (6–9 lines, 30–40 s when spoken), following the blueprint:
    - Hook in the first line ("What if you…?"), with the title on screen at second 0.
    - Escalating beats, each one changing the situation; a visible counter or clock in the HUD.
    - An A/B comment choice about two-thirds of the way in.
    - A last line that loops back into the first frame.
    - Second person, plain spoken English, natural rather than AI-sounding.
    - For MBTI videos, write the type as letters, e.g. "I-N-T-J", so the voice spells it.
-5. **Voice the script.** Copy `kit/templates/*` into a work folder. Write `script.json`, a JSON list of lines. Then run:
+5. **Voice the script.** Make a work folder `episodes/<date>-<slug>/`. Write `script.json`, a JSON list of lines. Then run:
    `VOICE=af_heart SPEED=1.12 python3 /home/claude/whatif-videos/kit/voice.py`
    - This writes `voice.wav`, `timing.json` and `chunks.json`.
    - For variety, the voices am_puck, am_michael and af_bella also exist.
-6. **Build the scene.** Start from `loft_scene.html`: a modern toon-shaded city loft with a hoodie character, ink outlines, and day, evening and night lighting.
-   - Add or adjust "kinds" (beats) inside `renderAt`, and props for the topic.
-   - Change something visible every video: hoodie colour, props, camera moves, and the lighting order.
-   - Run `ln -s /home/claude/whatif-videos/kit/node_modules node_modules` in the work folder.
-7. **Set the overlay.** In `render3d.py`, edit `SEGS` and `KINDS` (taken from the line start times in `timing.json`), and edit `HRS`/`subs`, `EV`, `AB`, `CUTS`, the title text and `END`.
-   - Captions show one spoken phrase at a time; `disp()` maps the spoken spelling to the display spelling.
-8. **Make the audio.** Adapt `audio.py` (music from `musicgen`: `make`, `make_lofi` or `make_medieval`, with sound effects on cuts and pops), then run it to get `mix.wav`.
-9. **Check frames.** Render 10–15 preview frames with `python3 render3d.py 1.0 5.0 …` and build a contact sheet with `python3 kit/sheet.py "<times>" /tmp/sheet.jpg s`.
-   - Look at the sheet. Fix framing: the character's head must be visible, nothing may cover the face, and props must sit inside the frame.
-10. **Render.** Run `python3 render3d.py` (about 8–10 minutes; launch it in the background and poll). Then:
-    `ffmpeg -i out.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000 -c:a aac -b:a 192k -movflags +faststart "What if - <Title>.mp4"`
+6. **Build the scene: the 2D anime style is the default** (chosen by the user on 2026-12-29; the 3D loft in `kit/templates` is retired unless the user asks for it).
+   - In the work folder: `mkdir fonts && cp /home/claude/whatif-videos/kit/styles/anime/Bangers-Regular.ttf fonts/` and `cp /home/claude/whatif-videos/kit/styles/anime/render.py .`
+   - Write `scene.html` from the engine in `kit/styles/anime/anime.html`: keep its helpers (backgrounds `speed`/`tiles`/`room`, the `char()` character with eyes/mouth/hair options, `arm`, `sfx` comic lettering, `bubble`, the props, the 1–4-word `caption()` and `label()`), and write a new `renderAt` with one scene per script line (`SEGS` = line start times, passed in by `render.py`).
+   - Good worked examples: `episodes/2026-12-29-pheromone-maxxing/scene.html` (science what-if: timeline labels, counter ending, loop) and `episodes/2026-12-29-woke-up-infj-2d/scene.html` (MBTI: rainy window room, phone chat, journal, A/B cards, 16-type chip grid, clock labels).
+   - Define `window.disp=s=>...` in the page to map spoken spellings to display spellings (e.g. "I-N-F-J" to "INFJ").
+   - Keep the style's signature: thick ink outlines, speed-line/focus-line or patterned backgrounds, Bangers lettering for labels and SFX words, a big top label with the day/time (the visible clock/counter), punch-in camera on every cut, and a last frame that matches frame 0 for the loop.
+   - Change something visible every video: hero design (hair, hoodie colour, accessories), backgrounds, props, SFX words and the colour palette.
+7. **Make the audio.** Write `audio.py` (music from `musicgen`: `make`, `make_lofi` or `make_medieval`, with sound effects on cuts, pops and key beats), then run it to get `mix.wav`.
+8. **Check frames.** Render 15–20 preview frames with `SHEET=/tmp/sheet.jpg python3 render.py 0.0 1.5 …` and look at the sheet.
+   - The character's face must be visible and not covered by cards or captions, props must sit inside the frame, and captions must not overflow the edges.
+9. **Render.** Run `python3 render.py` (about 3–4 minutes for 30–50 s). Then:
+   `ffmpeg -i out.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000 -c:a aac -b:a 192k -movflags +faststart "What if - <Title>.mp4"`
+10. **Length.** Aim for 30–40 s: our own data and the trend research (analysis/2026-12-28-trends.md) show shorter Shorts get about twice the views.
 11. **Upload.** Copy the video to `videos/<slug>.mp4`, commit, then push with `git -c push.negotiate=true push origin main`.
     - The public link is `https://raw.githubusercontent.com/chiara0712-jpg/whatif-videos/main/videos/<slug>.mp4`.
     - Add the topic to `topics.md` in the same commit.

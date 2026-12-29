@@ -8,7 +8,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory='.'));threading.Thread(target=s.serve_forever,daemon=True).start()
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':1080,'height':1920});g.on('pageerror',lambda e:print('ERR',e,flush=True));g.on('console',lambda m:print('CON',m.text,flush=True))
-    g.add_init_script('window.DATA='+json.dumps(D));g.goto(f'http://127.0.0.1:{s.server_port}/infj.html');g.wait_for_function('window.READY===true',timeout=40000)
+    g.add_init_script('window.DATA='+json.dumps(D));g.goto(f'http://127.0.0.1:{s.server_port}/scene.html');g.wait_for_function('window.READY===true',timeout=40000)
     def fr(t):
         g.evaluate(f'renderAt({t})');u=g.evaluate("document.getElementById('c').toDataURL('image/jpeg',0.93)");return base64.b64decode(u.split(',')[1])
     if len(sys.argv)>1:
