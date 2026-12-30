@@ -1,0 +1,86 @@
+{
+ "title": [
+  "WHAT'S ABOVE",
+  "A 5-STAR HOTEL?"
+ ],
+ "disp": [
+  [
+   "a hundred and sixty dollars",
+   "$160"
+  ],
+  [
+   "fifty thousand dollars",
+   "$50,000"
+  ],
+  [
+   "A hundred thousand dollars",
+   "$100,000"
+  ],
+  [
+   "fifty-five million dollars",
+   "$55 million"
+  ],
+  [
+   "five meters",
+   "5 meters"
+  ],
+  [
+   "five-star",
+   "5-star"
+  ],
+  [
+   "eight days",
+   "8 days"
+  ],
+  [
+   "one, two, three or four",
+   "1, 2, 3 or 4"
+  ]
+ ],
+ "tags": [
+  null,
+  {
+   "count": [
+    0,
+    160
+   ],
+   "prefix": "$",
+   "sub": "PER NIGHT"
+  },
+  {
+   "count": [
+    160,
+    50000
+   ],
+   "prefix": "$",
+   "sub": "PER NIGHT"
+  },
+  {
+   "count": [
+    50000,
+    100000
+   ],
+   "prefix": "$",
+   "sub": "PER NIGHT"
+  },
+  {
+   "count": [
+    100000,
+    55000000
+   ],
+   "prefix": "$",
+   "sub": "FOR 8 DAYS"
+  },
+  null
+ ],
+ "grid": {
+  "segment": 5,
+  "labels": [
+   "$160",
+   "$50,000",
+   "$100,000",
+   "$55M"
+  ],
+  "loop_tail": 0.62
+ }
+}
