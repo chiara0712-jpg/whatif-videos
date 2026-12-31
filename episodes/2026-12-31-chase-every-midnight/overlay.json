@@ -1,0 +1,79 @@
+{
+ "title": [
+  "WHAT IF YOU",
+  "CHASED MIDNIGHT?"
+ ],
+ "disp": [
+  [
+   "a hundred and eight",
+   "108"
+  ],
+  [
+   "Twelve grapes",
+   "12 grapes"
+  ],
+  [
+   "seven waves",
+   "7 waves"
+  ],
+  [
+   "twenty-five hours",
+   "25 hours"
+  ],
+  [
+   "forty-five minute",
+   "45-minute"
+  ],
+  [
+   "Five hours",
+   "5 hours"
+  ],
+  [
+   "Eight hours",
+   "8 hours"
+  ],
+  [
+   "Countdown one",
+   "Countdown #1"
+  ],
+  [
+   "New Year's Eve",
+   "New Year's Eve"
+  ]
+ ],
+ "tags": [
+  null,
+  {
+   "text": "MIDNIGHT #1",
+   "sub": "KIRITIMATI, KIRIBATI"
+  },
+  {
+   "text": "MIDNIGHT #2",
+   "sub": "JAPAN  +5 HOURS"
+  },
+  {
+   "text": "MIDNIGHT #3",
+   "sub": "SPAIN  +13 HOURS"
+  },
+  {
+   "text": "MIDNIGHT #4",
+   "sub": "BRAZIL  +17 HOURS"
+  },
+  {
+   "text": "A OR B?",
+   "sub": "COMMENT BELOW"
+  },
+  {
+   "count": [
+    0,
+    25
+   ],
+   "suffix": " HOURS",
+   "sub": "AMERICAN SAMOA, LAST"
+  },
+  {
+   "text": "45 MIN = 1 DAY",
+   "sub": "SAMOA IS A DAY AHEAD"
+  }
+ ]
+}
