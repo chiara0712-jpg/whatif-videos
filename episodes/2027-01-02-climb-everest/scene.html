@@ -1,0 +1,231 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const W=1080,H=1920;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.setPixelRatio(1);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(R.domElement);
+const scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(R);
+const HDR=await new RGBELoader().loadAsync('assets/venice_sunset_1k.hdr');const ENV=pm.fromEquirectangular(HDR).texture;scene.environment=ENV;
+const FAB=(c)=>new THREE.MeshPhysicalMaterial({color:c,roughness:0.85,sheen:1,sheenRoughness:0.6,sheenColor:new THREE.Color(0xffffff)});
+const NYL=(c)=>new THREE.MeshPhysicalMaterial({color:c,roughness:0.45,clearcoat:0.4,clearcoatRoughness:0.4,sheen:0.5,sheenColor:new THREE.Color(0xffffff)});
+const ORIG={};const AV=await new GLTFLoader().loadAsync('assets/readyplayer.me.glb');
+function grayTint(tex,tint){const img=tex.image;const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data;const T=new THREE.Color(tint);
+ for(let i=0;i<p.length;i+=4){const l=(0.3*p[i]+0.59*p[i+1]+0.11*p[i+2])/255;const k=Math.pow(l,1.25);p[i]=255*k*T.r*1.6;p[i+1]=255*k*T.g*1.6;p[i+2]=255*k*T.b*1.6}g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.flipY=tex.flipY;return t}
+AV.scene.traverse(o=>{if(!o.isMesh)return;if(o.material&&o.material.map)ORIG[o.name]=o.material.map;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;const n=o.name;
+ if(n==='Mesh'||/Glasses|Headwear|Hat/i.test(n))o.visible=false});
+const cam=new THREE.PerspectiveCamera(40,W/H,0.05,3000);
+let rs=23;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const lerp=(a,b,x)=>a+(b-a)*x,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const S=(c,r=0.6,m=0,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o));
+function mesh(g,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+const box=(w,h,d,m,x,y,z,p,r=0.02)=>mesh(r>0?new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2-0.001,h/2-0.001,d/2-0.001)):new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+const ctex=(w,h,fn,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}t.anisotropy=4;return t};
+function person(){const m=SkeletonUtils.clone(AV.scene);const bones={},rest={};m.traverse(b=>{if(b.isBone){bones[b.name]=b;rest[b.name]=b.quaternion.clone()}});m.userData={bones,rest};return m}
+function pose(p,q){const {bones,rest}=p.userData;for(const k in bones)bones[k].quaternion.copy(rest[k]);for(const k in q){if(!bones[k])continue;bones[k].quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...q[k])))}}
+const ARMS={LeftArm:[0.3,0,0],RightArm:[0.3,0,0]};
+const TT={};function outfit(p,top,bot){p.traverse(o=>{if(o.isMesh&&ORIG[o.name]){if(/Outfit_Top/.test(o.name)){o.material=o.material.clone();o.material.map=TT[o.name+top]||(TT[o.name+top]=grayTint(ORIG[o.name],top))}if(/Outfit_Bottom/.test(o.name)){o.material=o.material.clone();o.material.map=TT[o.name+bot]||(TT[o.name+bot]=grayTint(ORIG[o.name],bot))}}})}
+const H01=(a)=>{const x=Math.sin(a*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const KNIT=ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=8){g.fillStyle='rgba(0,0,0,0.18)';g.fillRect(x,0,3,h)}},[6,2]);
+function boneGroup(p,bn){p.updateMatrixWorld(true);const b=p.userData.bones[bn];const s=new THREE.Vector3();b.getWorldScale(s);const g=new THREE.Group();g.scale.setScalar(1/s.x);b.add(g);return g}
+// climber kit: knit beanie (+ headlamp), backpack, oxygen mask
+function kit(p,beanieCol,packCol,o={}){const g=boneGroup(p,'Head');
+ const cap=mesh(new THREE.SphereGeometry(0.105,28,16,0,Math.PI*2,0,Math.PI*0.55),FAB(beanieCol),0,0.115,0.005,g);cap.material.map=KNIT;cap.scale.set(1,1.05,1.08);
+ const cuff=mesh(new THREE.CylinderGeometry(0.108,0.108,0.045,28,1,true),FAB(beanieCol),0,0.115,0.005,g);cuff.scale.set(1,1,1.08);cuff.material.side=THREE.DoubleSide;
+ mesh(new THREE.SphereGeometry(0.03,12,10),FAB(beanieCol),0,0.225,0,g);
+ const lamp=new THREE.Group();g.add(lamp);box(0.05,0.032,0.03,S(0x222222,0.4),0,0.13,0.115,lamp,0.008);const lens=mesh(new THREE.CircleGeometry(0.012,16),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff4dd,emissiveIntensity:6}),0,0.13,0.131,lamp);lamp.visible=false;
+ const mask=new THREE.Group();g.add(mask);{const m=mesh(new THREE.SphereGeometry(0.05,20,14),S(0x2a2d33,0.5),0,0.02,0.1,mask);m.scale.set(1.05,1,0.7);mesh(new THREE.CylinderGeometry(0.018,0.018,0.03,12),S(0xd8d8d8,0.3,1),0,0.0,0.135,mask).rotation.x=Math.PI/2;
+  const hose=mesh(new THREE.TorusGeometry(0.12,0.01,6,20,Math.PI*0.6),S(0x1a1a1a,0.6),0.05,-0.08,0.08,mask);hose.rotation.set(0,Math.PI/2,0.4)}mask.visible=false;
+ const bg=boneGroup(p,'Spine2');box(0.3,0.4,0.16,NYL(packCol),0,0.0,-0.15,bg,0.05);box(0.24,0.12,0.04,NYL(packCol),0,-0.09,-0.24,bg,0.02);
+ mesh(new THREE.CylinderGeometry(0.04,0.04,0.3,16),S(0xb8bcc4,0.35,0.9),0.08,0.02,-0.25,bg);
+ if(o.rope){const coil=mesh(new THREE.TorusGeometry(0.1,0.014,6,24),S(0xd33,0.7),0,0.23,-0.15,bg);coil.rotation.x=Math.PI/2}
+ p.userData.lamp=lamp;p.userData.mask=mask;return g}
+function walkPose(p,ph,k=1,extra={}){const s=Math.sin(ph);pose(p,{LeftUpLeg:[-0.5*s*k,0,0],RightUpLeg:[0.5*s*k,0,0],LeftLeg:[(0.25+0.5*Math.max(0,-s))*k,0,0],RightLeg:[(0.25+0.5*Math.max(0,s))*k,0,0],
+ LeftArm:[0.35,0,0.35*s*k],RightArm:[0.35,0,0.35*s*k],LeftForeArm:[0,0,-0.4],RightForeArm:[0,0,0.4],Spine:[0.15,0,0],...extra})}
+const headPos=(p)=>{p.updateMatrixWorld(true);const h=V();p.userData.bones.Head.getWorldPosition(h);return h};
+const SPRITE=ctex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.3,'rgba(255,255,255,0.7)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+function Puffs(parent,n,size,col,op){const geo=new THREE.BufferGeometry();const pos=new Float32Array(n*3);geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({size,map:SPRITE,transparent:true,opacity:op,depthWrite:false,color:col,fog:false}));pts.frustumCulled=false;parent.add(pts);
+ return {pts,update(t,o,dir,spread,life,rate){for(let i=0;i<n;i++){const ph=((t*rate+i/n)%1+1)%1;const a=ph*life;const s=H01(i*1.3),q=H01(i*2.7),r=H01(i*4.1);
+  pos[i*3]=o.x+dir.x*a+(s-0.5)*spread*(0.2+ph);pos[i*3+1]=o.y+dir.y*a+(q-0.2)*spread*ph;pos[i*3+2]=o.z+dir.z*a+(r-0.5)*spread*(0.2+ph)}geo.attributes.position.needsUpdate=true}}}
+// ---- terrain ----
+function vn(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi;const h=(a,b)=>H01(a*57.13+b*113.71);const u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf);return lerp(lerp(h(xi,zi),h(xi+1,zi),u),lerp(h(xi,zi+1),h(xi+1,zi+1),u),v)}
+function fbm(x,z,o=5){let a=0,f=1,w=0.5,t=0;for(let i=0;i<o;i++){a+=w*vn(x*f+i*7.1,z*f-i*3.3);t+=w;f*=2.03;w*=0.5}return a/t}
+function ridged(x,z,o=5){let a=0,f=1,w=0.5,t=0;for(let i=0;i<o;i++){const n=1-Math.abs(2*vn(x*f+i*5.7,z*f+i*9.1)-1);a+=w*n*n;t+=w;f*=2.1;w*=0.5}return a/t}
+const SNOWBUMP=ctex(512,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<20000;i++){g.fillStyle=rnd()<0.5?'#6a6a6a':'#a0a0a0';g.fillRect(rnd()*w,rnd()*h,2,2)}},[30,30]);
+function Terrain(parent,w,d,seg,hf,o={}){const g=new THREE.PlaneGeometry(w,d,seg,seg);g.rotateX(-Math.PI/2);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++)p.setY(i,hf(p.getX(i),p.getZ(i)));g.computeVertexNormals();const n=g.attributes.normal;const col=new Float32Array(p.count*3);
+ const snow=new THREE.Color(o.snow??0xdde4ec),rock=new THREE.Color(o.rock??0x4a4640),rock2=new THREE.Color(0x6e665c);
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const st=n.getY(i);const k=sm(o.steep??0.62,(o.steep??0.62)+0.12,st+0.15*(fbm(x*0.7,z*0.7,3)-0.5))*sm((o.snowY??-999)-2,(o.snowY??-999)+2,y);
+  const rc=rock.clone().lerp(rock2,fbm(x*1.3,z*1.3,3));const c=rc.lerp(snow,k);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));const m=mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.8,bumpMap:SNOWBUMP,bumpScale:0.4}),0,0,0,parent);return m}
+function peaks(x,z,list){let h=0;for(const [px,pz,ph,pr] of list){const d=Math.hypot(x-px,z-pz)/pr;if(d<1.4)h=Math.max(h,ph*Math.pow(Math.max(0,1-d/1.4),1.5)*(0.75+0.5*ridged(x*0.03,z*0.03)))}return h}
+function skyDome(stops,parent,opt={}){const t=ctex(1024,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);stops.forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr;g.fillRect(0,0,w,h);
+ if(opt.stars){for(let i=0;i<1400;i++){const a=rnd();g.fillStyle=`rgba(255,255,255,${0.3+0.7*a*a})`;const s=a>0.97?2.2:1.2;g.fillRect(rnd()*w,rnd()*h*0.5,s,s)}}
+ if(opt.sun){const [sx,sy,sr]=opt.sun;const r=g.createRadialGradient(sx,sy,0,sx,sy,sr);r.addColorStop(0,'rgba(255,246,225,1)');r.addColorStop(0.12,'rgba(255,225,170,0.9)');r.addColorStop(1,'rgba(255,170,110,0)');g.fillStyle=r;g.fillRect(sx-sr,sy-sr,2*sr,2*sr)}});
+ const m=new THREE.Mesh(new THREE.SphereGeometry(900,48,24),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false}));parent.add(m);return m}
+const CLOUDT=ctex(1024,1024,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<900;i++){const x=rnd()*w,y=rnd()*h,r=30+rnd()*90;const cg=g.createRadialGradient(x,y,0,x,y,r);cg.addColorStop(0,'rgba(255,255,255,0.35)');cg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=cg;g.fillRect(x-r,y-r,2*r,2*r)}},[3,3]);
+function cloudSea(parent,y,col=0xffffff,op=1){const ms=[];for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.MeshBasicMaterial({map:CLOUDT,color:col,transparent:true,opacity:op*(0.9-i*0.2),depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=y-i*1.5;parent.add(m);ms.push(m)}return ms}
+function flagLine(parent,a,b,n,sag=0.4){const cols=[0x2a62c9,0xf4f4f0,0xd8322b,0x2a9a4a,0xf2c230];const pts=[];for(let i=0;i<=n;i++){const u=i/n;const p=a.clone().lerp(b,u);p.y-=sag*4*u*(1-u);pts.push(p)}
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x333333}));parent.add(line);const fl=[];
+ for(let i=0;i<n;i++){const f=mesh(new THREE.PlaneGeometry(0.22,0.28),new THREE.MeshStandardMaterial({color:cols[i%5],roughness:0.9,side:THREE.DoubleSide}),0,0,0,parent);f.position.copy(pts[i].clone().lerp(pts[i+1],0.5));f.position.y-=0.15;f.lookAt(f.position.clone().add(new THREE.Vector3().subVectors(b,a).cross(V(0,1,0)).normalize()));f.userData.i=i;fl.push(f)}
+ return fl}
+function wave(fl,t){fl.forEach(f=>{f.rotation.z=0.15*Math.sin(t*6+f.userData.i*0.9)})}
+// ================= SET A: base camp on the glacier, bright high-altitude day (x=0) =================
+const A=new THREE.Group();scene.add(A);let AFL=[],ACL=[];
+{skyDome([[0,'#0d2f7a'],[0.32,'#2e63c0'],[0.48,'#8fb4e6'],[0.5,'#d7e4f2'],[1,'#9aa4ae']],A,{sun:[300,120,80]});
+ Terrain(A,300,300,220,(x,z)=>{let h=0.35*fbm(x*0.5,z*0.5)+0.15*fbm(x*2,z*2)-0.3;h+=peaks(x,z,[[-10,-130,95,70],[70,-110,60,45],[-90,-90,55,50],[110,-40,40,40],[-120,10,45,45]]);return h},{snowY:5,steep:0.78,rock:0x5a544c});
+ // snow patches on the moraine
+ for(let i=0;i<0;i++){const p=mesh(new THREE.CircleGeometry(0.6+rnd()*1.6,12),S(0xf2f5fa,0.7),-14+rnd()*28,0.02,-8+rnd()*14,A);p.rotation.x=-Math.PI/2;p.scale.y=0.6;p.position.y=-0.1+0.35*fbm(p.position.x*0.5,p.position.z*0.5)+0.15*fbm(p.position.x*2,p.position.z*2)-0.2}
+ for(let i=0;i<70;i++){const r=mesh(new THREE.DodecahedronGeometry(0.15+rnd()*0.5,0),S(0x5c564f,0.9),-16+rnd()*32,0,-12+rnd()*18,A);r.scale.y=0.6;r.rotation.set(rnd()*3,rnd()*3,0);r.position.y=-0.1}
+ const tc=[0xf2b01e,0xe8601c,0xf2b01e,0xd8322b,0x2a62c9,0xf2b01e];
+ for(let i=0;i<15;i++){const x=-9+(i%5)*3.6+(rnd()-0.5)*1.2,z=-2.5-Math.floor(i/5)*3.4+(rnd()-0.5);if(Math.abs(x)<1.6&&z>-4)continue;const t=new THREE.Group();t.position.set(x,-0.05,z);t.rotation.y=rnd()*6;A.add(t);
+  const d=mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),NYL(tc[i%6]),0,0,0,t);d.scale.set(1.15,0.95,0.9);const dr=mesh(new THREE.CircleGeometry(0.42,16,0,Math.PI),S(0x1d1d22,0.8),0,0.0,0.905,t);
+  for(const a of[0.7,-0.7]){const pl=mesh(new THREE.TorusGeometry(1.0,0.012,6,30,Math.PI),S(0x333333,0.5),0,0,0,t);pl.rotation.y=a;pl.scale.set(1.15,0.96,0.9)}}
+ AFL=AFL.concat(flagLine(A,V(-6,2.6,-6),V(0.5,0.4,-12),14,0.5),flagLine(A,V(-6,2.6,-6),V(6,0.4,-9),16,0.6));box(0.07,2.7,0.07,S(0x6a5030,0.8),-6,1.3,-6,A,0.01);
+ // wooden sign
+ const sg=new THREE.Group();sg.position.set(2.3,0,-1.2);sg.rotation.y=-0.5;A.add(sg);box(0.08,1.3,0.08,S(0x5a4028,0.8),0,0.6,0,sg,0.01);
+ box(1.2,0.5,0.05,S(0xffffff,0.8,0,{map:ctex(256,108,(g,w,h)=>{g.fillStyle='#8a6038';g.fillRect(0,0,w,h);g.fillStyle='#fff3d8';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('BASE CAMP',w/2,46);g.font='bold 30px sans-serif';g.fillText('~5,300 M',w/2,88)})}),0,1.2,0.05,sg,0.01);
+ ACL=cloudSea(A,14,0xffffff,0.35)}
+const PA=person();outfit(PA,0xf0c020,0x17181c);kit(PA,0x10968c,0xd8322b,{rope:true});A.add(PA);
+const AX=[];for(let i=0;i<3;i++){const p=person();outfit(p,[0xd8322b,0x2a62c9,0x2a9a4a][i],0x1a1a1e);kit(p,[0x222222,0xf2c230,0xeeeeee][i],[0x2a62c9,0xf2b01e,0xe8601c][i]);A.add(p);AX.push(p)}
+// ================= SET B: Khumbu-like icefall, crevasse + ladder (x=100) =================
+const B=new THREE.Group();B.position.x=100;scene.add(B);let BLAD;
+{skyDome([[0,'#0b2a70'],[0.35,'#3468c0'],[0.5,'#cfe0f2'],[1,'#c8d6e4']],B,{sun:[700,140,70]});
+ const ICE=new THREE.MeshPhysicalMaterial({color:0x9fcbe2,roughness:0.3,clearcoat:0.6,clearcoatRoughness:0.15,bumpMap:SNOWBUMP,bumpScale:0.6});
+ const DEEP=new THREE.MeshStandardMaterial({color:0x3f8fbf,roughness:0.6,emissive:0x0b3a5e,emissiveIntensity:0.9,envMapIntensity:0});
+ const SNOW=new THREE.MeshStandardMaterial({color:0xdde5ee,roughness:0.75,bumpMap:SNOWBUMP,bumpScale:0.5});
+ // two shelves of ice either side of a crevasse along x (gap from z=-1 to z=1)
+ for(const s of[-1,1]){const sh=box(40,12,30,DEEP,0,-6,s*(1+15),B,0.2);const top=box(40,0.35,30,SNOW,0,0.0,s*(1+15),B,0.15);
+  for(let i=0;i<26;i++){const w=0.6+rnd()*1.4;const c=box(w,0.6+rnd()*1.2,0.5+rnd(),ICE,-14+i*1.1+(rnd()-0.5)*0.4,-0.6-rnd()*8,s*(1.05+rnd()*0.15),B,0.1);c.rotation.set((rnd()-0.5)*0.4,rnd(),(rnd()-0.5)*0.4)}}
+ const bot=box(40,0.5,3,S(0x06121e,0.9),0,-14,0,B,0);
+ // seracs
+ for(let i=0;i<40;i++){const s=rnd()<0.5?-1:1;const x=-18+rnd()*36,z=s*(3.5+rnd()*16);if(Math.abs(x)<3&&Math.abs(z)<6)continue;const h=1.5+rnd()*5;const c=box(1.2+rnd()*3,h,1.2+rnd()*3,ICE,x,h/2-0.3,z,B,0.25);c.rotation.set((rnd()-0.5)*0.35,rnd()*3,(rnd()-0.5)*0.35);box(c.geometry.parameters.width+0.1,0.35,c.geometry.parameters.depth+0.1,SNOW,0,h/2,0,c,0.12)}
+ Terrain(B,500,500,120,(x,z)=>-1+peaks(x,z,[[20,-150,110,80],[-110,-90,70,60],[120,60,60,60],[-130,80,60,60]]),{snowY:-5,steep:0.7});
+ // aluminium ladder + fixed ropes
+ BLAD=new THREE.Group();B.add(BLAD);const AL=S(0xcfd3d8,0.3,1);
+ for(const x of[-0.22,0.22])box(0.05,0.07,2.9,AL,x,0.2,0,BLAD,0.01);for(let i=0;i<10;i++)mesh(new THREE.CylinderGeometry(0.015,0.015,0.44,8),AL,0,0.2,-1.35+i*0.3,BLAD).rotation.z=Math.PI/2;
+ for(const x of[-0.55,0.55]){const pts=[];for(let i=0;i<=20;i++){const u=i/20;pts.push(V(x,1.0-0.25*Math.sin(Math.PI*u),-2+4*u))}const tb=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,0.012,6);mesh(tb,S(0xe83a2a,0.6),0,0,0,BLAD);
+  for(const z of[-2,2]){box(0.04,1.1,0.04,AL,x,0.5,z,BLAD,0.005)}}}
+const PB=person();outfit(PB,0xf0c020,0x17181c);kit(PB,0x10968c,0xd8322b,{rope:true});B.add(PB);
+// ================= SET C: death-zone ridge above the clouds (x=200), also set D at night (x=300) =================
+function ridgeH(x,z){return -Math.abs(x)*0.75-0.35*x*x*0.02-z*0.28+0.25*fbm(x*0.6,z*0.6)+peaks(x,z,[[30,-200,70,70],[-160,-60,40,50],[150,-80,35,50]])*0.0}
+function buildRidge(G,night){Terrain(G,80,160,200,ridgeH,{snowY:-999,steep:0.55,snow:night?0xc8d2e2:0xdde4ec,rock:0x3a3632});
+ for(let i=0;i<30;i++){const z=-30+i*2+rnd();const x=(rnd()-0.5)*8;if(Math.abs(x)<1.2)continue;const r=mesh(new THREE.DodecahedronGeometry(0.3+rnd()*0.6,0),S(0x34302c,0.85),x,ridgeH(x,z),z,G);r.scale.y=0.7}
+ // fixed rope along the crest with stakes
+ const pts=[];for(let i=0;i<=60;i++){const z=12-i*0.7,x=0.35+0.2*Math.sin(i*0.4);pts.push(V(x,ridgeH(x,z)+0.55+0.1*Math.sin(i*1.3),z))}mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),200,0.01,5),S(0x3a7ad8,0.6),0,0,0,G);
+ for(let i=0;i<60;i+=6){const p=pts[i];box(0.03,0.6,0.03,S(0x888888,0.4,1),p.x,p.y-0.3,p.z,G,0.005)}
+ // distant Himalaya above a sea of cloud
+ const far=Terrain(G,1600,1600,160,(x,z)=>{const d=Math.hypot(x,z);return d<90?-60:-60+peaks(x,z,[[-260,-420,150,140],[180,-520,180,150],[420,-250,110,110],[-450,-150,120,120],[-380,200,90,100],[400,250,100,110]])},{snowY:-20,steep:0.58});far.position.y=-10;
+ const cs=cloudSea(G,-22,night?0x5a6a90:0xd6e0ee,night?0.5:0.95);return {pts,cs}}
+const C=new THREE.Group();C.position.x=200;scene.add(C);let CRope,CSKY,CGOLD,CSPIN,CBR;
+{CSKY=skyDome([[0,'#061a52'],[0.35,'#1f4fae'],[0.48,'#9dbbe8'],[0.5,'#eaf0f6'],[1,'#ffffff']],C,{sun:[760,150,70]});CGOLD=skyDome([[0,'#0c1a48'],[0.3,'#4a5a9a'],[0.44,'#f2a070'],[0.5,'#ffd9a0'],[1,'#ffffff']],C,{sun:[520,245,120]});CGOLD.visible=false;
+ CRope=buildRidge(C,false).pts;CSPIN=Puffs(C,260,0.12,0xffffff,0.55);CBR=Puffs(C,60,0.07,0xffffff,0.3)}
+const PC=person();outfit(PC,0xf0c020,0x17181c);kit(PC,0x10968c,0xd8322b,{rope:true});C.add(PC);
+const CX=[];for(let i=0;i<3;i++){const p=person();outfit(p,[0x2a62c9,0xd8322b,0x6a3ab0][i],0x1a1a1e);kit(p,[0xf2c230,0x222222,0xeeeeee][i],[0xe8601c,0x2a62c9,0xf2b01e][i]);p.userData.mask.visible=true;C.add(p);CX.push(p)}
+const D=new THREE.Group();D.position.x=300;scene.add(D);let DL=[],DSP;
+{skyDome([[0,'#01030c'],[0.35,'#07102a'],[0.5,'#14224a'],[1,'#02040a']],D,{stars:true});buildRidge(D,true);
+ // line of headlamps zigzagging up the ridge ahead
+ {const n=30,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const z=9+i*1.6,x=0.35+1.1*Math.sin(i*0.8);pos[i*3]=x;pos[i*3+1]=ridgeH(x,z)+1.6;pos[i*3+2]=z}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ DSP=new THREE.Points(g,new THREE.PointsMaterial({size:0.22,map:SPRITE,color:0xfff0c8,transparent:true,depthWrite:false,fog:false}));DSP.frustumCulled=false;D.add(DSP)}
+ for(let i=0;i<4;i++){const p=person();outfit(p,[0xd8322b,0x2a62c9,0xe8601c,0x2a9a4a][i],0x1a1a1e);kit(p,0x222222,0xf2b01e);p.userData.lamp.visible=true;p.userData.mask.visible=true;const z=-3-i*1.7,x=0.35+0.9*Math.sin(i*0.9);p.position.set(x,ridgeH(x,z),z);p.rotation.y=Math.PI;p.userData.ph=rnd()*6;D.add(p);D.userData.cl=(D.userData.cl||[]).concat([p])}}
+const PD=person();outfit(PD,0xf0c020,0x17181c);kit(PD,0x10968c,0xd8322b,{rope:true});PD.userData.lamp.visible=true;PD.userData.mask.visible=true;D.add(PD);
+const HEAD=new THREE.SpotLight(0xfff0d8,10,25,0.45,0.5,1.5);HEAD.castShadow=true;HEAD.shadow.mapSize.set(1024,1024);scene.add(HEAD);scene.add(HEAD.target);
+// ================= SET E: the summit at sunrise (x=400) =================
+const E=new THREE.Group();E.position.x=400;scene.add(E);let EFL=[],ECS;
+{skyDome([[0,'#18245a'],[0.28,'#5a5a9e'],[0.42,'#e89a8a'],[0.48,'#ffc27a'],[0.5,'#fff0c8'],[1,'#ffe6c0']],E,{sun:[180,248,140]});
+ Terrain(E,120,120,200,(x,z)=>{const d=Math.hypot(x*1.0,z*0.8);return -0.15*d*d*0.08-d*0.35+0.2*fbm(x*0.8,z*0.8)-Math.max(0,d-6)*0.6},{snowY:-999,steep:0.5,rock:0x36322e});
+ ECS=cloudSea(E,-28,0xf6c2a0,1);
+ const far=Terrain(E,1600,1600,160,(x,z)=>{const d=Math.hypot(x,z);return d<90?-70:-70+peaks(x,z,[[-300,-380,120,130],[250,-450,150,150],[450,-100,90,110],[-470,60,110,120],[-200,400,80,100],[350,350,90,110]])},{snowY:-25,steep:0.58});far.position.y=-8;
+ // summit pennant strings on a little stake
+ box(0.05,1.0,0.05,S(0x888888,0.4,1),0.2,0.45,-0.3,E,0.005);
+ EFL=EFL.concat(flagLine(E,V(0.2,0.95,-0.3),V(-2.2,-1.2,1.2),10,0.3),flagLine(E,V(0.2,0.95,-0.3),V(2.4,-1.3,0.8),10,0.3),flagLine(E,V(0.2,0.95,-0.3),V(0.5,-1.4,-2.6),9,0.25))}
+const PE=person();outfit(PE,0xf0c020,0x17181c);kit(PE,0x10968c,0xd8322b,{rope:true});E.add(PE);
+// ================= lights / post =================
+const hemi=new THREE.HemisphereLight(0xcfe0ff,0x8a8a90,0.5);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,1.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.03;scene.add(sun);scene.add(sun.target);
+function setSun(x,z,sx,sy,sz,c,i,r=9){sun.position.set(x+sx,sy,z+sz);sun.target.position.set(x,0,z);sun.color.set(c);sun.intensity=i;const s=sun.shadow.camera;s.left=-r;s.right=r;s.top=r;s.bottom=-r;s.near=1;s.far=60;s.updateProjectionMatrix()}
+function setHemi(c,g,i){hemi.color.set(c);hemi.groundColor.set(g);hemi.intensity=i}
+const composer=new EffectComposer(R);composer.setSize(W,H);composer.addPass(new RenderPass(scene,cam));
+const gtao=new GTAOPass(scene,cam,W,H);gtao.output=GTAOPass.OUTPUT.Default;gtao.updateGtaoMaterial({radius:0.35,distanceExponent:1.5,thickness:1.5,scale:1.2,samples:8});composer.addPass(gtao);
+const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),0.3,0.5,0.9);composer.addPass(bloom);
+const bokeh=new BokehPass(scene,cam,{focus:3,aperture:0.0012,maxblur:0.006});composer.addPass(bokeh);composer.addPass(new OutputPass());
+const shake=(t,a)=>[a*Math.sin(t*31)*Math.sin(t*7),a*Math.sin(t*27+1)*Math.sin(t*5)];
+const gH=(x,z)=>0.35*fbm(x*0.5,z*0.5)+0.15*fbm(x*2,z*2)-0.3;
+function dayA(){setSun(0,0,-6,12,6,0xfff6ea,1.7);setHemi(0xbcd4ff,0x8a8680,0.55);scene.fog=new THREE.Fog(0xb8cbe6,60,420)}
+function breath(P,G,t,pf,op=0.3){const h=headPos(P).sub(G.position);const f=V(0,0,1).applyQuaternion(P.quaternion);pf.update(t,V(h.x+f.x*0.12,h.y-0.04,h.z+f.z*0.12),V(f.x*0.5,0.25,f.z*0.5),0.22,0.9,1.3);pf.pts.material.opacity=op}
+const ABR=Puffs(A,40,0.06,0xffffff,0.25);const BBR=Puffs(B,40,0.06,0xffffff,0.25);const EBR=Puffs(E,50,0.07,0xffffff,0.3);
+// ================= shots =================
+function shotHook(u,dur,t){ // base camp, face close-up, looking up at the peak, flags flapping
+ dayA();wave(AFL,t);PA.position.set(0,gH(0,1.5),1.5);PA.rotation.set(0,0.35,0);
+ pose(PA,{...ARMS,LeftArm:[0.35,0,0.1],RightArm:[0.35,0,-0.1],Neck:[-0.15,-0.1,0],Head:[-0.25+0.03*Math.sin(u*2),-0.15,0]});breath(PA,A,t,ABR,0.25);
+ AX.forEach((p,i)=>{p.visible=false});
+ const v=sm(0,3,u);cam.position.set(lerp(0.9,0.55,v),lerp(1.35,1.4,v),lerp(3.6,2.85,v));cam.lookAt(0.1,1.55,1.3);R.toneMappingExposure=0.85;return [0.55,PA]}
+function shotPermit(u,dur,t){ // crane down over base camp as you walk in with your pack
+ dayA();wave(AFL,t);const z=lerp(5,1.2,sm(0,dur,u));const x=lerp(1.2,0.2,sm(0,dur,u));PA.position.set(x,gH(x,z),z);PA.rotation.set(0,Math.PI+0.15,0);walkPose(PA,u*6,0.9,{Spine:[0.08,0,0]});
+ AX.forEach((p,i)=>{p.visible=true;const zz=-1.5-i*1.6-u*0.5,xx=-3+i*3.2;p.position.set(xx,gH(xx,zz),zz);p.rotation.y=i===1?0.6:Math.PI-0.5;walkPose(p,u*5+i*2,0.6)});
+ const v=sm(0,dur,u);cam.position.set(lerp(3.5,1.9,v),lerp(6.5,2.3,v),lerp(10,z+3.2,v));cam.lookAt(x,lerp(2.5,1.3,v),lerp(-8,z-1.5,v));R.toneMappingExposure=0.85;return [0.55,PA]}
+function shotAcclim(u,dur,t){ // time-lapse: sun races across, you hike up and back, shadows swinging
+ const k=u/dur;const a=-1.2+k*2.4;setSun(0,0,Math.sin(a)*10,6+6*Math.cos(a),4,0xffe8cc,1.6);setHemi(0xbcd4ff,0x8a8680,0.55);scene.fog=new THREE.Fog(0xb8cbe6,60,420);wave(AFL,t*2.5);
+ const ph=(k*3)%1;const up=ph<0.5;const s=up?ph*2:2-ph*2;const z=lerp(1.5,-3.5,s),x=lerp(0.5,-1.5,s);PA.position.set(x,gH(x,z),z);PA.rotation.set(0,up?Math.PI+0.4:0.4,0);walkPose(PA,u*14,0.9,{Spine:[up?0.3:0.05,0,0]});
+ AX.forEach((p,i)=>{p.visible=true;const q=((k*2+i*0.33)%1);const zz=lerp(-1,-7,q),xx=-4+i*3;p.position.set(xx,gH(xx,zz),zz);p.rotation.y=Math.PI;walkPose(p,u*14+i,0.7)});
+ ACL.forEach((c,i)=>{c.position.x=-k*40*(i+1)});
+ const v=sm(0,dur,u);cam.position.set(lerp(5,3.5,v),lerp(2.2,2.8,v),lerp(5.5,4.5,v));cam.lookAt(-0.5,1.0,-1);R.toneMappingExposure=0.85;return [0.55,PA]}
+function shotLadder(u,dur,t){ // cross the ladder over the crevasse, low camera from inside the gap edge
+ setSun(100,0,-5,12,5,0xfff6ea,1.6);setHemi(0xbfe0ff,0x7aa0c0,0.6);scene.fog=new THREE.Fog(0xc8daee,50,380);
+ const k=sm(0.1,dur,u);const z=lerp(-1.9,0.7,k);const wob=0.02*Math.sin(u*9)*Math.sin(Math.PI*k);PB.position.set(wob,0.235+(Math.abs(z)>1.45?-0.05:0),z);PB.rotation.set(0,0,wob*2);
+ walkPose(PB,u*5,0.55,{LeftArm:[-0.15,0,0],RightArm:[-0.15,0,0],LeftForeArm:[0,0,-0.3],RightForeArm:[0,0,0.3],Spine:[0.2,0,0],Neck:[0.25,0,0]});BLAD.position.y=0.01*Math.sin(u*9)*Math.sin(Math.PI*k);
+ breath(PB,B,t,BBR,0.2);
+ const v=sm(0,dur,u);cam.position.set(100+lerp(2.0,1.6,v),lerp(1.7,1.55,v),lerp(4.6,4.3,v));cam.lookAt(100,lerp(0.85,1.05,v),z-0.3);R.toneMappingExposure=0.85;return [0.5,PB]}
+function ridgeDay(gold){CSKY.visible=!gold;CGOLD.visible=gold;if(gold){setSun(200,0,-10,4,-14,0xffb070,2.0,10);setHemi(0xb8b0e0,0xb09080,0.5);scene.fog=new THREE.Fog(0xe8c8b8,80,700)}else{setSun(200,0,8,10,-6,0xffffff,1.7,10);setHemi(0x9ec0ff,0xc0c8d8,0.5);scene.fog=new THREE.Fog(0xbcd0ee,80,800)}}
+function spin(t,z){CSPIN.update(t,V(-6,ridgeH(0,z)+0.6,z),V(6,0.7,0.5),2.5,3,0.45)}
+function shotRidge(u,dur,t){ // death zone: slow steps along the crest, spindrift tearing across, climbers ahead
+ ridgeDay(false);const z=1.5-u*0.35,x=0.05;PC.position.set(x,ridgeH(x,z),z);PC.rotation.set(0,Math.PI+0.1,0);walkPose(PC,u*3,0.5,{Spine:[0.3,0,0],Neck:[-0.2,0,0],Head:[-0.15,0.1,0]});
+ PC.userData.mask.visible=false;breath(PC,C,t,CBR,0.35);spin(t,z);
+ CX.forEach((p,i)=>{const zz=z+2.6+i*2.2,xx=0.2+0.2*Math.sin(i);p.position.set(xx,ridgeH(xx,zz),zz);p.rotation.y=Math.PI;walkPose(p,u*3+i*2,0.5,{Spine:[0.35,0,0]})});
+ const v=sm(0,dur,u),a=lerp(2.5,2.85,v);cam.position.set(200+Math.sin(a)*4.2,ridgeH(0,z-2)+lerp(1.0,1.6,v),z+Math.cos(a)*4.2);cam.lookAt(200+x,ridgeH(x,z)+1.0,z+0.3);R.toneMappingExposure=0.85;return [0.5,PC]}
+function shotNight(u,dur,t){ // summit night: headlamps on the ridge, your beam in the snow
+ setSun(300,0,6,10,8,0x7f9cff,0.35,10);setHemi(0x2a3a6a,0x101420,0.35);scene.fog=new THREE.Fog(0x0a1230,40,500);
+ const z=2-u*0.3,x=0.35;PD.position.set(x,ridgeH(x,z),z);PD.rotation.set(0,Math.PI,0);walkPose(PD,u*3,0.5,{Spine:[0.35,0,0],Neck:[0.2,0,0]});
+ (D.userData.cl||[]).forEach((p,i)=>{p.position.z=z+1.7+i*1.7;p.position.x=0.35+0.5*Math.sin(i*1.3);p.position.y=ridgeH(p.position.x,p.position.z);walkPose(p,u*3+p.userData.ph,0.5,{Spine:[0.35,0,0]})});
+ DSP.material.opacity=0.85+0.15*Math.sin(t*3);
+ const h=headPos(PD);HEAD.visible=true;HEAD.position.copy(h).add(V(0,0.12,-0.12));HEAD.target.position.copy(h).add(V(0,-1.6,-3));
+ const v=sm(0,dur,u);cam.position.set(300+lerp(1.5,1.1,v),ridgeH(0,z-2.6)+lerp(1.9,1.7,v),z-lerp(2.8,2.3,v));cam.lookAt(300+x,ridgeH(x,z)+1.2,z+1.5);R.toneMappingExposure=1.0;return [0.1,PD]}
+function shotOptA(u,dur,t){ // A: oxygen mask on, golden dawn, steady steps
+ ridgeDay(true);const z=-6-u*0.4,x=0.05;PC.position.set(x,ridgeH(x,z),z);PC.rotation.set(0,Math.PI*0.5+0.6,0);PC.userData.mask.visible=true;walkPose(PC,u*4,0.5,{Spine:[0.25,0,0],Head:[0,0.5,0]});spin(t,z);CBR.pts.material.opacity=0;
+ CX.forEach(p=>p.position.set(0,-50,0));
+ const v=sm(0,dur,u);cam.position.set(200+lerp(1.5,1.2,v),ridgeH(0,z)+1.55,z+lerp(0.9,0.5,v));cam.lookAt(200+x,ridgeH(x,z)+1.5,z);R.toneMappingExposure=0.85;return [0.5,PC]}
+function shotOptB(u,dur,t){ // B: no mask, hands on knees, heaving breath
+ ridgeDay(true);const z=-8,x=0.05;PC.position.set(x,ridgeH(x,z),z);PC.rotation.set(0,Math.PI*0.5+0.5,0);PC.userData.mask.visible=false;const b=Math.sin(u*9);
+ pose(PC,{Spine:[0.55+0.04*b,0,0],Spine1:[0.15,0,0],LeftUpLeg:[-0.5,0,0],RightUpLeg:[-0.5,0,0],LeftLeg:[0.6,0,0],RightLeg:[0.6,0,0],LeftArm:[1.0,0,0.2],RightArm:[1.0,0,-0.2],LeftForeArm:[0,0,-0.6],RightForeArm:[0,0,0.6],Neck:[-0.5,0,0],Head:[-0.4+0.05*b,0,0]});
+ PC.position.y-=0.18;breath(PC,C,t,CBR,0.45);spin(t,z);CX.forEach(p=>p.position.set(0,-50,0));
+ const v=sm(0,dur,u);cam.position.set(200+lerp(2.2,1.9,v),ridgeH(0,z)+1.25,z+lerp(0.5,0.3,v));cam.lookAt(200+x,ridgeH(x,z)+1.05,z);R.toneMappingExposure=0.85;return [0.5,PC]}
+function shotSummit(u,dur,t){ // the top: arms up, sunrise, sea of cloud, camera orbits out
+ setSun(400,0,-14,5,-10,0xffa060,2.0,8);setHemi(0xc0b0e0,0xffc8a0,0.55);scene.fog=new THREE.Fog(0xf0b898,150,1100);wave(EFL,t);
+ const up=sm(0.3,1.2,u);PE.position.set(0,0.15,0.6);PE.rotation.set(0,Math.PI*0.75,0);
+ pose(PE,{LeftArm:[lerp(0.3,-2.2,up),0,0],RightArm:[lerp(0.3,-2.2,up),0,0],LeftForeArm:[0,0,-0.2*up],RightForeArm:[0,0,0.2*up],Head:[-0.2*up,0,0]});PE.userData.mask.visible=u>dur*0.6;
+ breath(PE,E,t,EBR,0.12);ECS.forEach((c,i)=>{c.position.x=t*(1+i)});
+ const v=sm(0,dur,u),a=lerp(2.2,3.2,v),r=lerp(2.6,6.5,v);cam.position.set(400+Math.sin(a)*r,lerp(1.2,2.0,v),0.6+Math.cos(a)*r);cam.lookAt(400,lerp(1.5,1.6,v),0.6);R.toneMappingExposure=0.85;return [0.5,PE]}
+const SH={hook:shotHook,permit:shotPermit,acclim:shotAcclim,ladder:shotLadder,ridge:shotRidge,night:shotNight,optA:shotOptA,optB:shotOptB,summit:shotSummit};
+function renderSet(k,u,dur,t){R.setViewport(0,0,W,H);cam.aspect=W/H;cam.fov=40;cam.up.set(0,1,0);scene.background=null;scene.fog=null;HEAD.visible=false;
+ const [envI,p]=SH[k](u,dur,t);cam.updateProjectionMatrix();const h=headPos(p);bokeh.uniforms.focus.value=cam.position.distanceTo(h);
+ scene.environmentIntensity=envI;composer.render()}
+const FL=0.5;
+window.renderAt=(t)=>{const SEG=window.SEGS,DUR=window.DUR;let n=0;while(n+1<SEG.length&&t>=SEG[n+1])n++;const a=SEG[n],u=t-a,dur=(n+1<SEG.length?SEG[n+1]:DUR)-a;
+ const endLoop=n===SEG.length-1&&u>dur-0.62;
+ if(n===0){const fi=Math.floor(u/FL);if(fi>=1&&fi<5){const k=['ladder','ridge','night','summit'][fi-1];renderSet(k,u%FL+[1.5,1.5,1.5,1.6][fi-1],[3.55,4.2,4.16,5.3][fi-1],t)}else renderSet('hook',fi===0?u:u-2.0,3,t)}
+ else if(endLoop)renderSet('hook',Math.max(0,u-dur),3,t);
+ else if(n===1)renderSet('permit',u,dur,t);else if(n===2)renderSet('acclim',u,dur,t);else if(n===3)renderSet('ladder',u,dur,t);
+ else if(n===4)renderSet('ridge',u,dur,t);else if(n===5)renderSet('night',u,dur,t);
+ else if(n===6){if(u<2.4)renderSet('optA',u,2.4,t);else renderSet('optB',u-2.4,dur-2.4,t)}
+ else renderSet('summit',u,dur,t);
+ return R.domElement.toDataURL('image/jpeg',0.93)};
+window.READY=true;
+</script></body></html>

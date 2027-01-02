@@ -1,0 +1,10 @@
+{"title": ["WHAT IF YOU", "CLIMBED EVEREST?"],
+ "disp": [["Fifteen thousand dollars", "$15,000"], ["eight thousand meters", "8,000 meters"], ["two months", "2 months"], ["a third", "1/3"]],
+ "tags": [null,
+  {"count": [0, 15000], "prefix": "$", "sub": "PERMIT · PER PERSON"},
+  {"text": "~2 MONTHS", "sub": "BASE CAMP ~5,300 M"},
+  {"text": "ICEFALL", "sub": "LADDERS OVER CREVASSES"},
+  {"count": [5300, 8000], "suffix": " M", "sub": "THE DEATH ZONE"},
+  {"text": "12:00 AM", "sub": "SUMMIT DAY"},
+  {"text": "A OR B?", "sub": "COMMENT BELOW"},
+  {"count": [8000, 8849], "suffix": " M", "sub": "THE TOP · ~1/3 AIR PRESSURE"}]}
